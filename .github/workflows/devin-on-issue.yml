@@ -1,0 +1,83 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+#
+name: Start a Devin session on devin-labeled issues
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  start-devin-session:
+    if: github.event.label.name == 'devin'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create or reuse a Devin session
+        env:
+          DEVIN_API_KEY: ${{ secrets.DEVIN_API_KEY }}
+          DEVIN_ORG_ID: ${{ secrets.DEVIN_ORG_ID }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          api="https://api.devin.ai/v3/organizations/${DEVIN_ORG_ID}/sessions"
+          auth="Authorization: Bearer ${DEVIN_API_KEY}"
+          tag="issue:${REPO}#${ISSUE_NUMBER}"
+
+          # Re-labeling an issue must not spawn a second session for it.
+          existing=$(curl -sSf --get "$api" -H "$auth" \
+            --data-urlencode "tags=${tag}" --data-urlencode "first=1" \
+            | jq -r '.items[0].url // empty')
+          if [ -n "$existing" ]; then
+            echo "Reusing existing session: ${existing}" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          ref="${REPO}#${ISSUE_NUMBER}"
+          prompt=$(printf '%s\n' \
+            "Triage and resolve this GitHub issue: ${ISSUE_URL}" \
+            "" \
+            "Repository: ${REPO}" \
+            "Title: ${ISSUE_TITLE}" \
+            "" \
+            "Body:" \
+            "${ISSUE_BODY:-(no description provided)}" \
+            "" \
+            "REQUIREMENTS:" \
+            "- Investigate the issue first and report your plan before making changes." \
+            "- When you open a PR, include this exact line in the description: Fixes ${ref}" \
+            "- Include \"Refs ${ref}\" in every commit message of that PR." \
+            "- Once the PR is open, comment its URL on issue ${ISSUE_URL} so the reporter is notified.")
+
+          payload=$(jq -n \
+            --arg prompt "$prompt" \
+            --arg title "Issue #${ISSUE_NUMBER}: ${ISSUE_TITLE}" \
+            --arg repo "$REPO" \
+            --arg tag "$tag" \
+            '{prompt: $prompt, title: $title, repos: [$repo],
+              tags: ["src:github", ("repo:" + $repo), $tag]}')
+
+          url=$(curl -sSf -X POST "$api" -H "$auth" \
+            -H "Content-Type: application/json" -d "$payload" | jq -r '.url')
+          echo "Started Devin session: ${url}" >> "$GITHUB_STEP_SUMMARY"
