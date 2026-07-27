@@ -44,9 +44,21 @@ type ColumnType = {
   [key: string]: unknown;
 };
 
-// A metric value can be a saved metric name (string), an adhoc metric
-// dictionary loaded from form data, or a coerced AdhocMetric instance.
-type MetricValue = string | AdhocMetric | AdhocMetricInput;
+// A metric value can be a saved metric name (string) or an object: an adhoc
+// metric dictionary loaded from form data, a saved-metric dictionary, or a
+// coerced AdhocMetric instance. Kept intentionally broad because these values
+// flow in from loosely-typed form data.
+interface MetricObject {
+  metric_name?: string;
+  optionName?: string;
+  expressionType?: string;
+  expression?: string | null;
+  sqlExpression?: string | null;
+  label?: string;
+  hasCustomLabel?: boolean;
+  column?: { column_name?: string } | null;
+}
+type MetricValue = string | MetricObject;
 
 type ChildColumnType = { column_name: string; type: string };
 
@@ -125,10 +137,10 @@ export interface MetricsControlProps {
   name: string;
   onChange: (value: unknown) => void;
   multi?: boolean;
-  value?: MetricValue | MetricValue[];
+  value?: MetricValue | MetricValue[] | null;
   columns?: ColumnType[];
   savedMetrics?: savedMetricType[];
-  datasource?: Datasource & ISaveableDatasource;
+  datasource?: unknown;
   clearable?: boolean;
   isLoading?: boolean;
   [key: string]: unknown;
@@ -180,7 +192,7 @@ const MetricsControl = ({
   );
 
   const onMetricEdit = useCallback(
-    (changedMetric: AdhocMetricInput, oldMetric: AdhocMetricInput) => {
+    (changedMetric: MetricObject, oldMetric: MetricObject) => {
       const newValue = value.map(val => {
         const valOptionName =
           typeof val === 'string' ? undefined : val.optionName;
