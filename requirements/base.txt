@@ -32,7 +32,7 @@ backports-zstd==1.6.0
     # via flask-compress
 bcrypt==4.3.0
     # via paramiko
-billiard==4.2.1
+billiard==4.2.4
     # via celery
 blinker==1.9.0
     # via flask
@@ -60,7 +60,7 @@ cffi==2.0.0
     # via
     #   cryptography
     #   pynacl
-charset-normalizer==3.4.2
+charset-normalizer==3.4.9
     # via requests
 click==8.4.2
     # via
@@ -74,9 +74,9 @@ click==8.4.2
     #   flask-appbuilder
 click-didyoumean==0.3.1
     # via celery
-click-option-group==0.5.7
+click-option-group==0.5.9
     # via apache-superset (pyproject.toml)
-click-plugins==1.1.1
+click-plugins==1.1.1.2
     # via celery
 click-repl==0.3.0
     # via celery
@@ -86,7 +86,7 @@ colorama==0.4.6
     #   flask-appbuilder
 cron-descriptor==1.4.5
     # via apache-superset (pyproject.toml)
-croniter==6.2.2
+croniter==6.2.4
     # via apache-superset (pyproject.toml)
 cryptography==49.0.0
     # via
@@ -136,7 +136,7 @@ flask-compress==1.24
     # via apache-superset (pyproject.toml)
 flask-cors==6.0.5
     # via apache-superset (pyproject.toml)
-flask-jwt-extended==4.7.1
+flask-jwt-extended==4.7.4
     # via flask-appbuilder
 flask-limiter==3.12
     # via flask-appbuilder
@@ -222,7 +222,7 @@ markdown==3.10.2
     # via apache-superset (pyproject.toml)
 markdown-it-py==3.0.0
     # via rich
-markupsafe==3.0.2
+markupsafe==3.0.3
     # via
     #   jinja2
     #   mako
@@ -291,7 +291,7 @@ pillow==12.3.0
     # via apache-superset (pyproject.toml)
 platformdirs==4.3.8
     # via requests-cache
-polyline==2.0.2
+polyline==2.0.4
     # via apache-superset (pyproject.toml)
 prison==0.2.1
     # via flask-appbuilder
@@ -472,7 +472,7 @@ wcwidth==0.2.13
     # via prompt-toolkit
 websocket-client==1.8.0
     # via selenium
-werkzeug==3.1.6
+werkzeug==3.1.8
     # via
     #   -r requirements/base.in
     #   flask
@@ -492,7 +492,7 @@ wtforms==3.2.2
     #   wtforms-json
 wtforms-json==0.3.5
     # via apache-superset (pyproject.toml)
-xlrd==2.0.1
+xlrd==2.0.2
     # via pandas
 xlsxwriter==3.2.9
     # via
