@@ -74,7 +74,7 @@ bcrypt==4.3.0
     #   paramiko
 beartype==0.22.5
     # via py-key-value-aio
-billiard==4.2.1
+billiard==4.2.4
     # via
     #   -c requirements/base-constraint.txt
     #   celery
@@ -130,7 +130,7 @@ cffi==2.0.0
     #   pynacl
 cfgv==3.4.0
     # via pre-commit
-charset-normalizer==3.4.2
+charset-normalizer==3.4.9
     # via
     #   -c requirements/base-constraint.txt
     #   requests
@@ -151,11 +151,11 @@ click-didyoumean==0.3.1
     # via
     #   -c requirements/base-constraint.txt
     #   celery
-click-option-group==0.5.7
+click-option-group==0.5.9
     # via
     #   -c requirements/base-constraint.txt
     #   apache-superset
-click-plugins==1.1.1
+click-plugins==1.1.1.2
     # via
     #   -c requirements/base-constraint.txt
     #   celery
@@ -178,7 +178,7 @@ cron-descriptor==1.4.5
     # via
     #   -c requirements/base-constraint.txt
     #   apache-superset
-croniter==6.2.2
+croniter==6.2.4
     # via
     #   -c requirements/base-constraint.txt
     #   apache-superset
@@ -288,7 +288,7 @@ flask-cors==6.0.5
     # via
     #   -c requirements/base-constraint.txt
     #   apache-superset
-flask-jwt-extended==4.7.1
+flask-jwt-extended==4.7.4
     # via
     #   -c requirements/base-constraint.txt
     #   flask-appbuilder
@@ -528,7 +528,7 @@ markdown-it-py==3.0.0
     # via
     #   -c requirements/base-constraint.txt
     #   rich
-markupsafe==3.0.2
+markupsafe==3.0.3
     # via
     #   -c requirements/base-constraint.txt
     #   jinja2
@@ -687,7 +687,7 @@ pluggy==1.5.0
     # via pytest
 polib==1.2.0
     # via apache-superset
-polyline==2.0.2
+polyline==2.0.4
     # via
     #   -c requirements/base-constraint.txt
     #   apache-superset
@@ -1129,7 +1129,7 @@ websocket-client==1.8.0
     #   selenium
 websockets==15.0.1
     # via fastmcp-slim
-werkzeug==3.1.6
+werkzeug==3.1.8
     # via
     #   -c requirements/base-constraint.txt
     #   flask
@@ -1156,7 +1156,7 @@ wtforms-json==0.3.5
     # via
     #   -c requirements/base-constraint.txt
     #   apache-superset
-xlrd==2.0.1
+xlrd==2.0.2
     # via
     #   -c requirements/base-constraint.txt
     #   pandas
