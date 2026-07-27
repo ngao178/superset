@@ -20,7 +20,10 @@ import { memo, useState, useCallback } from 'react';
 import { t } from '@apache-superset/core/translation';
 import { Collapse, Label } from '@superset-ui/core/components';
 import TextControl from 'src/explore/components/controls/TextControl';
-import MetricsControl from 'src/explore/components/controls/MetricControl/MetricsControl';
+import MetricsControl, {
+  MetricValue,
+} from 'src/explore/components/controls/MetricControl/MetricsControl';
+import { AdhocMetricInput } from 'src/explore/components/controls/MetricControl/AdhocMetric';
 import ControlHeader from 'src/explore/components/ControlHeader';
 import PopoverSection from '@superset-ui/core/components/PopoverSection';
 
@@ -31,17 +34,7 @@ const controlTypes = {
 
 interface ControlValue {
   type?: 'fix' | 'metric';
-  value?:
-    | string
-    | number
-    | { label?: string; expressionType?: string; sqlExpression?: string };
-}
-
-interface MetricValue {
-  label?: string;
-  expressionType?: string;
-  sqlExpression?: string;
-  [key: string]: unknown;
+  value?: string | number | MetricValue | AdhocMetricInput;
 }
 
 interface DatasourceType {
@@ -68,6 +61,11 @@ interface FixedOrMetricControlProps {
 
 const DEFAULT_VALUE: ControlValue = { type: controlTypes.fixed, value: 5 };
 
+const getMetricLabel = (metric: MetricValue | AdhocMetricInput | null) =>
+  metric && typeof metric !== 'string'
+    ? (metric as { label?: string }).label
+    : null;
+
 // Was a PureComponent before the FC conversion; preserve shallow-equal skip.
 function FixedOrMetricControl({
   onChange = () => {},
@@ -89,16 +87,16 @@ function FixedOrMetricControl({
       : '';
   const initialMetricValue =
     initialType === controlTypes.metric && typeof initialRawValue === 'object'
-      ? (initialRawValue as MetricValue)
+      ? initialRawValue
       : null;
 
   const [type, setTypeState] = useState<'fix' | 'metric'>(initialType);
   const [fixedValue, setFixedValueState] = useState<string | number>(
     initialFixedValue,
   );
-  const [metricValue, setMetricValueState] = useState<MetricValue | null>(
-    initialMetricValue,
-  );
+  const [metricValue, setMetricValueState] = useState<
+    MetricValue | AdhocMetricInput | null
+  >(initialMetricValue);
 
   const setType = useCallback(
     (newType: 'fix' | 'metric') => {
@@ -126,11 +124,15 @@ function FixedOrMetricControl({
   );
 
   const setMetric = useCallback(
-    (newMetricValue: MetricValue | null) => {
-      setMetricValueState(newMetricValue);
+    (newMetricValue: MetricValue | MetricValue[] | null) => {
+      // MetricsControl is rendered with multi={false}, so it emits a single metric
+      const nextValue =
+        (Array.isArray(newMetricValue) ? newMetricValue[0] : newMetricValue) ??
+        null;
+      setMetricValueState(nextValue);
       onChange({
         type,
-        value: newMetricValue ?? undefined,
+        value: nextValue ?? undefined,
       });
     },
     [type, onChange],
@@ -161,7 +163,7 @@ function FixedOrMetricControl({
                 {type === controlTypes.metric && (
                   <span>
                     <span>{t('metric')}: </span>
-                    <strong>{metricValue ? metricValue.label : null}</strong>
+                    <strong>{getMetricLabel(metricValue)}</strong>
                   </span>
                 )}
               </Label>
